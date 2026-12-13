@@ -1,0 +1,698 @@
+{
+  "name": "Mobility",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "FactTrip",
+        "columns": [
+          {
+            "name": "Miles",
+            "sourceColumn": "Miles",
+            "dataType": "double",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MinutesElapsed",
+            "sourceColumn": "MinutesElapsed",
+            "dataType": "double",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Fare",
+            "sourceColumn": "Fare",
+            "dataType": "decimal",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Total",
+            "sourceColumn": "Total",
+            "dataType": "decimal",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Tip",
+            "sourceColumn": "Tip",
+            "dataType": "decimal",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Tolls",
+            "sourceColumn": "Tolls",
+            "dataType": "decimal",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Passengers",
+            "sourceColumn": "Passengers",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceRow",
+            "sourceColumn": "SourceRow",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "BatchID",
+            "sourceColumn": "BatchID",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "VendorKey",
+            "sourceColumn": "VendorKey",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PaymentKey",
+            "sourceColumn": "PaymentKey",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PickupDateKey",
+            "sourceColumn": "PickupDateKey",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PickupHourKey",
+            "sourceColumn": "PickupHourKey",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PickupZoneKey",
+            "sourceColumn": "PickupZoneKey",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DropoffDateKey",
+            "sourceColumn": "DropoffDateKey",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DropoffHourKey",
+            "sourceColumn": "DropoffHourKey",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DropoffZoneKey",
+            "sourceColumn": "DropoffZoneKey",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Trips loaded",
+            "expression": "COUNTROWS(FactTrip)",
+            "formatString": "#,#0"
+          },
+          {
+            "name": "Total charged",
+            "expression": "SUM(FactTrip[Total])",
+            "formatString": "$#,0.00"
+          },
+          {
+            "name": "Average fare",
+            "expression": "AVERAGE(FactTrip[Fare])",
+            "formatString": "$0.00"
+          },
+          {
+            "name": "Average minutes",
+            "expression": "AVERAGE(FactTrip[MinutesElapsed])",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Average miles",
+            "expression": "AVERAGE(FactTrip[Miles])",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Reported passengers",
+            "expression": "SUM(FactTrip[Passengers])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Recorded tips",
+            "expression": "SUM(FactTrip[Tip])",
+            "formatString": "$#,0.00"
+          },
+          {
+            "name": "Toll charges",
+            "expression": "SUM(FactTrip[Tolls])",
+            "formatString": "$#,0.00"
+          },
+          {
+            "name": "Charge per trip",
+            "expression": "DIVIDE([Total charged],[Trips loaded])",
+            "formatString": "$0.00"
+          },
+          {
+            "name": "Mean trip time",
+            "expression": "AVERAGE(FactTrip[MinutesElapsed])",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Unmatched pickups",
+            "expression": "CALCULATE([Trips loaded],FactTrip[PickupZoneKey]=0) + 0",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Unmatched drop-offs",
+            "expression": "CALCULATE([Trips loaded],FactTrip[DropoffZoneKey]=0) + 0",
+            "formatString": "#,0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "FactTrip",
+            "mode": "directQuery",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Database = Sql.Database(\".\\SQLEXPRESS\", \"UrbanMobilityDW_DEV\"),",
+                "    Data = Database{[Schema=\"tlc_preview\",Item=\"TripStar\"]}[Data]",
+                "in",
+                "    Data"
+              ]
+            }
+          }
+        ],
+        "lineageTag": "a01e10c0-210b-4000-8000-000000000001"
+      },
+      {
+        "name": "Quality",
+        "columns": [
+          {
+            "name": "Reason",
+            "sourceColumn": "Reason",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Records",
+            "sourceColumn": "Records",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Source rows",
+            "expression": "SUM(Quality[Records])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Quarantined",
+            "expression": "CALCULATE([Source rows],Quality[Reason] <> \"Accepted\") + 0",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Acceptance",
+            "expression": "DIVIDE([Source rows]-[Quarantined],[Source rows])",
+            "formatString": "0.00%"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Quality",
+            "mode": "directQuery",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Database = Sql.Database(\".\\SQLEXPRESS\", \"UrbanMobilityDW_DEV\"),",
+                "    Data = Database{[Schema=\"tlc_preview\",Item=\"Quality\"]}[Data]",
+                "in",
+                "    Data"
+              ]
+            }
+          }
+        ],
+        "lineageTag": "a01e10c0-210b-4000-8000-000000000002"
+      },
+      {
+        "name": "DimVendor",
+        "columns": [
+          {
+            "name": "VendorKey",
+            "sourceColumn": "VendorKey",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isKey": true
+          },
+          {
+            "name": "Vendor",
+            "sourceColumn": "Vendor",
+            "dataType": "string",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [],
+        "partitions": [
+          {
+            "name": "DimVendor",
+            "mode": "directQuery",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Database = Sql.Database(\".\\SQLEXPRESS\", \"UrbanMobilityDW_DEV\"),",
+                "    Data = Database{[Schema=\"tlc_preview\",Item=\"DimVendor\"]}[Data]",
+                "in",
+                "    Data"
+              ]
+            }
+          }
+        ],
+        "lineageTag": "a01e10c0-210b-4000-8000-000000000003"
+      },
+      {
+        "name": "DimPayment",
+        "columns": [
+          {
+            "name": "PaymentKey",
+            "sourceColumn": "PaymentKey",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isKey": true
+          },
+          {
+            "name": "Payment",
+            "sourceColumn": "Payment",
+            "dataType": "string",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [],
+        "partitions": [
+          {
+            "name": "DimPayment",
+            "mode": "directQuery",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Database = Sql.Database(\".\\SQLEXPRESS\", \"UrbanMobilityDW_DEV\"),",
+                "    Data = Database{[Schema=\"tlc_preview\",Item=\"DimPayment\"]}[Data]",
+                "in",
+                "    Data"
+              ]
+            }
+          }
+        ],
+        "lineageTag": "a01e10c0-210b-4000-8000-000000000004"
+      },
+      {
+        "name": "PickupDate",
+        "columns": [
+          {
+            "name": "DateKey",
+            "sourceColumn": "DateKey",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isKey": true
+          },
+          {
+            "name": "CalendarDate",
+            "sourceColumn": "CalendarDate",
+            "dataType": "dateTime",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Day",
+            "sourceColumn": "PickupDay",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "WeekdayName",
+            "sourceColumn": "WeekdayName",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DayType",
+            "sourceColumn": "DayType",
+            "dataType": "string",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [],
+        "partitions": [
+          {
+            "name": "PickupDate",
+            "mode": "directQuery",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Database = Sql.Database(\".\\SQLEXPRESS\", \"UrbanMobilityDW_DEV\"),",
+                "    Data = Database{[Schema=\"tlc_preview\",Item=\"DimDate\"]}[Data]",
+                "in",
+                "    Data"
+              ]
+            }
+          }
+        ],
+        "lineageTag": "a01e10c0-210b-4000-8000-000000000005"
+      },
+      {
+        "name": "PickupTime",
+        "columns": [
+          {
+            "name": "HourKey",
+            "sourceColumn": "HourKey",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isKey": true
+          },
+          {
+            "name": "HourLabel",
+            "sourceColumn": "HourLabel",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Daypart",
+            "sourceColumn": "Daypart",
+            "dataType": "string",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [],
+        "partitions": [
+          {
+            "name": "PickupTime",
+            "mode": "directQuery",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Database = Sql.Database(\".\\SQLEXPRESS\", \"UrbanMobilityDW_DEV\"),",
+                "    Data = Database{[Schema=\"tlc_preview\",Item=\"DimTime\"]}[Data]",
+                "in",
+                "    Data"
+              ]
+            }
+          }
+        ],
+        "lineageTag": "a01e10c0-210b-4000-8000-000000000006"
+      },
+      {
+        "name": "PickupZone",
+        "columns": [
+          {
+            "name": "ZoneKey",
+            "sourceColumn": "ZoneKey",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isKey": true
+          },
+          {
+            "name": "Borough",
+            "sourceColumn": "Borough",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Zone",
+            "sourceColumn": "Zone",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ServiceArea",
+            "sourceColumn": "ServiceArea",
+            "dataType": "string",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [],
+        "partitions": [
+          {
+            "name": "PickupZone",
+            "mode": "directQuery",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Database = Sql.Database(\".\\SQLEXPRESS\", \"UrbanMobilityDW_DEV\"),",
+                "    Data = Database{[Schema=\"tlc_preview\",Item=\"DimZone\"]}[Data]",
+                "in",
+                "    Data"
+              ]
+            }
+          }
+        ],
+        "lineageTag": "a01e10c0-210b-4000-8000-000000000007"
+      },
+      {
+        "name": "DropoffDate",
+        "columns": [
+          {
+            "name": "DateKey",
+            "sourceColumn": "DateKey",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isKey": true
+          },
+          {
+            "name": "CalendarDate",
+            "sourceColumn": "CalendarDate",
+            "dataType": "dateTime",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Day",
+            "sourceColumn": "PickupDay",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "WeekdayName",
+            "sourceColumn": "WeekdayName",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DayType",
+            "sourceColumn": "DayType",
+            "dataType": "string",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [],
+        "partitions": [
+          {
+            "name": "DropoffDate",
+            "mode": "directQuery",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Database = Sql.Database(\".\\SQLEXPRESS\", \"UrbanMobilityDW_DEV\"),",
+                "    Data = Database{[Schema=\"tlc_preview\",Item=\"DimDate\"]}[Data]",
+                "in",
+                "    Data"
+              ]
+            }
+          }
+        ],
+        "lineageTag": "a01e10c0-210b-4000-8000-000000000008"
+      },
+      {
+        "name": "DropoffTime",
+        "columns": [
+          {
+            "name": "HourKey",
+            "sourceColumn": "HourKey",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isKey": true
+          },
+          {
+            "name": "HourLabel",
+            "sourceColumn": "HourLabel",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Daypart",
+            "sourceColumn": "Daypart",
+            "dataType": "string",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [],
+        "partitions": [
+          {
+            "name": "DropoffTime",
+            "mode": "directQuery",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Database = Sql.Database(\".\\SQLEXPRESS\", \"UrbanMobilityDW_DEV\"),",
+                "    Data = Database{[Schema=\"tlc_preview\",Item=\"DimTime\"]}[Data]",
+                "in",
+                "    Data"
+              ]
+            }
+          }
+        ],
+        "lineageTag": "a01e10c0-210b-4000-8000-000000000009"
+      },
+      {
+        "name": "DropoffZone",
+        "columns": [
+          {
+            "name": "ZoneKey",
+            "sourceColumn": "ZoneKey",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isKey": true
+          },
+          {
+            "name": "Borough",
+            "sourceColumn": "Borough",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Zone",
+            "sourceColumn": "Zone",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ServiceArea",
+            "sourceColumn": "ServiceArea",
+            "dataType": "string",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [],
+        "partitions": [
+          {
+            "name": "DropoffZone",
+            "mode": "directQuery",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Database = Sql.Database(\".\\SQLEXPRESS\", \"UrbanMobilityDW_DEV\"),",
+                "    Data = Database{[Schema=\"tlc_preview\",Item=\"DimZone\"]}[Data]",
+                "in",
+                "    Data"
+              ]
+            }
+          }
+        ],
+        "lineageTag": "a01e10c0-210b-4000-8000-000000000010"
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Trip_DimVendor",
+        "fromTable": "FactTrip",
+        "fromColumn": "VendorKey",
+        "toTable": "DimVendor",
+        "toColumn": "VendorKey",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "Trip_DimPayment",
+        "fromTable": "FactTrip",
+        "fromColumn": "PaymentKey",
+        "toTable": "DimPayment",
+        "toColumn": "PaymentKey",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "Trip_PickupDate",
+        "fromTable": "FactTrip",
+        "fromColumn": "PickupDateKey",
+        "toTable": "PickupDate",
+        "toColumn": "DateKey",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "Trip_PickupTime",
+        "fromTable": "FactTrip",
+        "fromColumn": "PickupHourKey",
+        "toTable": "PickupTime",
+        "toColumn": "HourKey",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "Trip_PickupZone",
+        "fromTable": "FactTrip",
+        "fromColumn": "PickupZoneKey",
+        "toTable": "PickupZone",
+        "toColumn": "ZoneKey",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "Trip_DropoffDate",
+        "fromTable": "FactTrip",
+        "fromColumn": "DropoffDateKey",
+        "toTable": "DropoffDate",
+        "toColumn": "DateKey",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "Trip_DropoffTime",
+        "fromTable": "FactTrip",
+        "fromColumn": "DropoffHourKey",
+        "toTable": "DropoffTime",
+        "toColumn": "HourKey",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "Trip_DropoffZone",
+        "fromTable": "FactTrip",
+        "fromColumn": "DropoffZoneKey",
+        "toTable": "DropoffZone",
+        "toColumn": "ZoneKey",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      }
+    ]
+  }
+}

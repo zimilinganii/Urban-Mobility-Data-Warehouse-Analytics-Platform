@@ -1,10 +1,20 @@
 # NYC Yellow Taxi | January 2009
 
-Open Mobility.pbip in Power BI Desktop. Use Windows authentication for .\SQLEXPRESS and UrbanMobilityDW_DEV. Credentials stay local. The report uses DirectQuery, so keep SQL Server running. The report and semantic model folders must stay beside the project file. Save a copy as a PBIX in Desktop if desired.
+Open **TaxiStar.pbip** in Power BI Desktop. Mobility.pbip is the original two-page baseline. Use Windows authentication for .\SQLEXPRESS and UrbanMobilityDW_DEV. Credentials stay local. The report uses DirectQuery, so keep SQL Server running. The report and semantic model folders must stay beside the project file.
+
+## Explore the model
+
+In Model view, FactTrip has one row per accepted source record in the latest batch. DimPayment and DimVendor each filter trips through one key. DimDate, DimTime (hour grain) and DimZone each play two roles, pickup and drop-off, giving eight active many-to-one relationships. Quality is intentionally separate so rejected rows remain visible even without a matching trip. The date range includes the final drop-off, which can fall in February.
+
+On Taxi zones select a pickup borough to see its destinations. Demand compares pickup periods with drop-off hours. Charges separates fare, recorded tips, tolls and the total charged. Load quality counts all input records.
+
+The loader caches the [TLC lookup](https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv) and [polygons](https://d37ci6vzurychx.cloudfront.net/misc/taxi_zones.zip) under data/bronze/reference. The 2009 source has GPS coordinates. Python projects them into the polygon coordinate system and uses point-in-polygon matching. These are derived present-day zones, not historical IDs. Missing, outside and boundary points retain key 0. The first enriched batch has 913 unmatched pickups and 932 unmatched drop-offs. The two counts can overlap. Rate codes were absent in this period.
 
 ## Refresh the source
 
-From the repository root with pandas, pyarrow, pyodbc and Microsoft ODBC Driver 18 installed, run
+From the repository root with Microsoft ODBC Driver 18 installed, run
+
+    .venv\Scripts\python.exe -m pip install -r powerbi-requirements.txt
 
     .venv\Scripts\python.exe -B src\urban_mobility\loading\tlc_preview.py
 
