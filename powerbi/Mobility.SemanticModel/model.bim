@@ -1,0 +1,163 @@
+{
+  "name": "Mobility",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "Trips",
+        "columns": [
+          {
+            "name": "Vendor",
+            "sourceColumn": "Vendor",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Payment",
+            "sourceColumn": "Payment",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PickupDay",
+            "sourceColumn": "PickupDay",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "HourLabel",
+            "sourceColumn": "HourLabel",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Miles",
+            "sourceColumn": "Miles",
+            "dataType": "double",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MinutesElapsed",
+            "sourceColumn": "MinutesElapsed",
+            "dataType": "double",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Fare",
+            "sourceColumn": "Fare",
+            "dataType": "decimal",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Total",
+            "sourceColumn": "Total",
+            "dataType": "decimal",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Tip",
+            "sourceColumn": "Tip",
+            "dataType": "decimal",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Trips loaded",
+            "expression": "COUNTROWS(Trips)",
+            "formatString": "#,#0"
+          },
+          {
+            "name": "Total charged",
+            "expression": "SUM(Trips[Total])",
+            "formatString": "$#,0.00"
+          },
+          {
+            "name": "Average fare",
+            "expression": "AVERAGE(Trips[Fare])",
+            "formatString": "$0.00"
+          },
+          {
+            "name": "Average minutes",
+            "expression": "AVERAGE(Trips[MinutesElapsed])",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Average miles",
+            "expression": "AVERAGE(Trips[Miles])",
+            "formatString": "0.00"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Trips",
+            "mode": "directQuery",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Database = Sql.Database(\".\\SQLEXPRESS\", \"UrbanMobilityDW_DEV\"),",
+                "    Data = Database{[Schema=\"tlc_preview\",Item=\"Trips\"]}[Data]",
+                "in",
+                "    Data"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Quality",
+        "columns": [
+          {
+            "name": "Reason",
+            "sourceColumn": "Reason",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Records",
+            "sourceColumn": "Records",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Source rows",
+            "expression": "SUM(Quality[Records])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Quarantined",
+            "expression": "CALCULATE([Source rows],Quality[Reason] <> \"Accepted\") + 0",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Acceptance",
+            "expression": "DIVIDE([Source rows]-[Quarantined],[Source rows])",
+            "formatString": "0.00%"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Quality",
+            "mode": "directQuery",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Database = Sql.Database(\".\\SQLEXPRESS\", \"UrbanMobilityDW_DEV\"),",
+                "    Data = Database{[Schema=\"tlc_preview\",Item=\"Quality\"]}[Data]",
+                "in",
+                "    Data"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
